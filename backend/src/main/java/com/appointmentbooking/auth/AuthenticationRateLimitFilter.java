@@ -15,7 +15,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /** A single-node safety limit. Deployments with multiple nodes should use a shared limiter. */
 @Component
 class AuthenticationRateLimitFilter extends OncePerRequestFilter {
-  private static final Set<String> LIMITED=Set.of("/api/v1/auth/login","/api/v1/auth/register","/api/v1/auth/refresh","/api/v1/auth/forgot-password","/api/v1/auth/reset-password","/api/v1/assistant/natural");
+  private static final Set<String> LIMITED=Set.of("/api/v1/auth/login","/api/v1/auth/register","/api/v1/auth/refresh","/api/v1/auth/forgot-password","/api/v1/auth/reset-password","/api/v1/auth/activate","/api/v1/assistant/natural");
   private final ConcurrentHashMap<String,Window> windows=new ConcurrentHashMap<>();
   @Override protected boolean shouldNotFilter(HttpServletRequest request){return !"POST".equals(request.getMethod())||!LIMITED.contains(request.getRequestURI());}
   @Override protected void doFilterInternal(HttpServletRequest request,HttpServletResponse response,FilterChain chain)throws ServletException,IOException{

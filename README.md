@@ -24,6 +24,8 @@ Docker is intentionally not used.
 - Flutter Version Management (FVM)
 
 See [local setup](docs/operations/local-setup.md) for installation and startup.
+Focused architecture, AI, design, operations, and testing documents are indexed
+in the [documentation guide](docs/README.md).
 
 ## Quick start
 

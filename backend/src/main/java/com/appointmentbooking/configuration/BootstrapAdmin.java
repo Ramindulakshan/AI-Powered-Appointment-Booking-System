@@ -22,6 +22,6 @@ public class BootstrapAdmin implements ApplicationRunner {
     if(email.isBlank()||password.isBlank())throw new IllegalStateException("BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD must be provided together");
     if(!EMAIL.matcher(email).matches())throw new IllegalStateException("BOOTSTRAP_ADMIN_EMAIL must be a valid email address");
     if(password.length()<10)throw new IllegalStateException("BOOTSTRAP_ADMIN_PASSWORD must contain at least 10 characters");
-    users.findByEmailIgnoreCase(email).orElseGet(()->users.save(new UserAccount(null,email.toLowerCase(Locale.ROOT),encoder.encode(password),"System Administrator",null,Set.of(UserAccount.Role.ADMIN),true,Instant.now())));
+    users.findByEmailIgnoreCase(email).orElseGet(()->{var now=Instant.now();return users.save(new UserAccount(null,email.toLowerCase(Locale.ROOT),encoder.encode(password),"System Administrator",null,Set.of(UserAccount.Role.ADMIN),true,now,now,null));});
   }
 }
