@@ -1,0 +1,3 @@
+package com.appointmentbooking.auth;
+import static org.assertj.core.api.Assertions.assertThat;import com.appointmentbooking.user.UserAccount;import java.time.*;import java.util.Set;import org.junit.jupiter.api.Test;
+class JwtServiceTest{@Test void signedTokenCarriesAuthenticatedUserId(){var jwt=new JwtService(new AuthProperties("01234567890123456789012345678901",Duration.ofMinutes(15),Duration.ofDays(30)));var user=new UserAccount("user-1","person@example.com","hash","Person",null,Set.of(UserAccount.Role.CUSTOMER),true,Instant.now());assertThat(jwt.subject(jwt.issue(user))).isEqualTo("user-1");}}

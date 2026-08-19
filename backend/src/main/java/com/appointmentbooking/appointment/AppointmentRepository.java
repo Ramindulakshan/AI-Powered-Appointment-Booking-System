@@ -1,0 +1,3 @@
+package com.appointmentbooking.appointment;
+import java.time.Instant;import java.util.List;import java.util.Optional;import org.springframework.data.mongodb.repository.MongoRepository;import org.springframework.data.mongodb.repository.Query;
+public interface AppointmentRepository extends MongoRepository<Appointment,String>{List<Appointment> findByCustomerIdOrderByStartTimeDesc(String customerId);Optional<Appointment> findByCustomerIdAndIdempotencyKey(String customerId,String key);@Query("{'staffId':?0,'status':'CONFIRMED','startTime':{$lt:?2},'endTime':{$gt:?1}}") List<Appointment> overlapping(String staffId,Instant start,Instant end);}

@@ -1,0 +1,19 @@
+name: Backend CI
+on:
+  push:
+    paths: ["backend/**", "contracts/**"]
+  pull_request:
+    paths: ["backend/**", "contracts/**"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - run: ./mvnw verify
+        working-directory: backend
+

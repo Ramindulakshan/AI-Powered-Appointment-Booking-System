@@ -1,0 +1,1 @@
+package com.appointmentbooking.assistant;import org.springframework.data.mongodb.repository.MongoRepository;public interface PendingAssistantActionRepository extends MongoRepository<PendingAssistantAction,String>{}

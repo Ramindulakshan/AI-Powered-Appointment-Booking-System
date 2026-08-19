@@ -1,0 +1,3 @@
+package com.appointmentbooking.assistant;
+import com.appointmentbooking.availability.AvailabilityService;import java.time.LocalDate;import java.util.List;import org.springframework.ai.tool.annotation.Tool;import org.springframework.stereotype.Component;
+@Component public class AssistantTools{private final AvailabilityService availability;AssistantTools(AvailabilityService a){availability=a;}@Tool(description="Search authoritative live appointment availability. Never infer or invent slots.") public List<AvailabilityService.Slot> searchAvailability(String serviceId,String date,String staffId){return availability.find(serviceId,LocalDate.parse(date),staffId==null||staffId.isBlank()?null:staffId);}}

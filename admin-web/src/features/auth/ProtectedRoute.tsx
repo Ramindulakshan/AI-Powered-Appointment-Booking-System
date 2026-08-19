@@ -1,0 +1,2 @@
+import {Navigate,Outlet,useLocation} from 'react-router-dom'; import {useAuth,type Role} from './AuthContext'; import {LoadingState} from '../../components/States';
+export function ProtectedRoute({roles=['ADMIN']}:{roles?:Role[]}){const{user,loading}=useAuth();const location=useLocation();if(loading)return <LoadingState label="Restoring your secure session"/>;if(!user)return <Navigate to="/login" replace state={{from:location}}/>;if(!user.roles.some(r=>roles.includes(r)))return <Navigate to="/unauthorized" replace/>;return <Outlet/>}

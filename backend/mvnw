@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+if [ -n "${MAVEN_HOME:-}" ]; then exec "$MAVEN_HOME/bin/mvn" "$@"; fi
+exec mvn "$@"

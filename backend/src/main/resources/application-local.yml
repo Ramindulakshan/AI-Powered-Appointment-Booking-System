@@ -1,0 +1,17 @@
+spring:
+  config:
+    activate:
+      on-profile: local
+  data:
+    mongodb:
+      # Existing developer databases can contain indexes created by an older
+      # schema. Do not make local application startup perform a destructive or
+      # incompatible index migration automatically.
+      auto-index-creation: false
+app:
+  auth-cookie-secure: false
+  seed-enabled: true
+  jwt:
+    # Use a separate override name so an accidentally exported production
+    # JWT_SECRET cannot make the local profile fail validation.
+    secret: ${LOCAL_JWT_SECRET:local-development-only-key-change-before-production}

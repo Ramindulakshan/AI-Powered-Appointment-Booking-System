@@ -1,0 +1,2 @@
+package com.appointmentbooking.appointment;import java.time.Instant;
+public record AppointmentView(String id,String customerId,String staffId,String serviceId,Instant startTime,Instant endTime,Appointment.Status status,String customerNotes,Instant createdAt,Instant updatedAt){public static AppointmentView from(Appointment a){return new AppointmentView(a.id(),a.customerId(),a.staffId(),a.serviceId(),a.startTime(),a.endTime(),a.status(),a.customerNotes(),a.createdAt(),a.updatedAt());}}

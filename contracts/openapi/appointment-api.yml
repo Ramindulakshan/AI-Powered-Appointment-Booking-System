@@ -1,0 +1,155 @@
+openapi: 3.1.0
+info:
+  title: AI-Powered Appointment Booking API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8080/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /auth/register:
+    post:
+      security: []
+      summary: Register a customer
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/RegisterRequest'}}}}
+      responses: {'201': {description: Registered, content: {application/json: {schema: {$ref: '#/components/schemas/AuthResponse'}}}}, '400': {$ref: '#/components/responses/Problem'}}
+  /auth/login:
+    post:
+      security: []
+      summary: Log in to either client
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/LoginRequest'}}}}
+      responses: {'200': {description: Authenticated, content: {application/json: {schema: {$ref: '#/components/schemas/AuthResponse'}}}}, '401': {$ref: '#/components/responses/Problem'}}
+  /auth/refresh:
+    post:
+      security: []
+      summary: Rotate a refresh token
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/TokenRequest'}}}}
+      responses: {'200': {description: Refreshed, content: {application/json: {schema: {$ref: '#/components/schemas/AuthResponse'}}}}}
+  /auth/logout:
+    post:
+      security: []
+      summary: Revoke a refresh token
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/TokenRequest'}}}}
+      responses: {'204': {description: Logged out}}
+  /auth/forgot-password:
+    post:
+      security: []
+      summary: Request password recovery without revealing account existence
+      responses: {'202': {description: Accepted}}
+  /auth/reset-password:
+    post:
+      security: []
+      summary: Consume a one-time password reset token
+      responses: {'204': {description: Password changed}, '400': {$ref: '#/components/responses/Problem'}}
+  /auth/me:
+    get:
+      summary: Get the authenticated profile
+      responses: {'200': {description: Profile}}
+  /services:
+    get:
+      security: []
+      summary: List active services
+      responses: {'200': {description: Services}}
+  /staff:
+    get:
+      security: []
+      summary: List active providers
+      parameters: [{name: serviceId, in: query, schema: {type: string}}]
+      responses: {'200': {description: Staff}}
+  /availability:
+    get:
+      security: []
+      summary: Find grounded available slots
+      parameters:
+        - {name: serviceId, in: query, required: true, schema: {type: string}}
+        - {name: date, in: query, required: true, schema: {type: string, format: date}}
+        - {name: staffId, in: query, schema: {type: string}}
+      responses: {'200': {description: Available slots}}
+  /appointments:
+    post:
+      summary: Book an appointment
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/BookingRequest'}}}}
+      responses: {'201': {description: Booked}, '409': {$ref: '#/components/responses/Problem'}}
+  /appointments/me:
+    get:
+      summary: List the customer's appointments
+      responses: {'200': {description: Appointments}}
+  /appointments/{id}/cancel:
+    patch:
+      summary: Cancel an owned appointment
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Cancelled}, '403': {$ref: '#/components/responses/Problem'}}
+  /appointments/{id}/reschedule:
+    patch:
+      summary: Reschedule an owned appointment with compensating rollback
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [startTime], properties: {startTime: {type: string, format: date-time}}}}}}
+      responses: {'200': {description: Rescheduled}, '409': {$ref: '#/components/responses/Problem'}}
+  /assistant/chat:
+    post:
+      summary: Search live availability and optionally prepare a confirmed action
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AssistantRequest'}}}}
+      responses: {'200': {description: Grounded assistant response}}
+  /assistant/actions/{id}/confirm:
+    post:
+      summary: Explicitly confirm a pending assistant action
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      responses: {'200': {description: Appointment booked}}
+  /assistant/natural:
+    post:
+      summary: Optional Spring AI tool-calling assistant; degrades safely when unconfigured
+      responses: {'200': {description: Assistant response}}
+  /admin/dashboard/summary:
+    get:
+      summary: Administrative dashboard totals
+      responses: {'200': {description: Summary}}
+  /admin/customers:
+    get:
+      summary: Paginated customer/account directory (ADMIN only)
+      responses: {'200': {description: Customers}}
+  /admin/integrations:
+    get:
+      summary: Integration configuration health
+      responses: {'200': {description: Integration states}}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    IdempotencyKey: {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 1}}
+  responses:
+    Problem:
+      description: API problem
+      content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password, fullName]
+      properties: {email: {type: string, format: email}, password: {type: string, minLength: 10}, fullName: {type: string}, phone: {type: string}}
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties: {email: {type: string, format: email}, password: {type: string}}
+    TokenRequest:
+      type: object
+      required: [refreshToken]
+      properties: {refreshToken: {type: string}}
+    AuthResponse:
+      type: object
+      required: [accessToken, refreshToken, expiresIn, user]
+      properties: {accessToken: {type: string}, refreshToken: {type: string}, expiresIn: {type: integer}, user: {type: object}}
+    BookingRequest:
+      type: object
+      required: [serviceId, staffId, startTime]
+      properties: {serviceId: {type: string}, staffId: {type: string}, startTime: {type: string, format: date-time}, notes: {type: string, maxLength: 1000}}
+    AssistantRequest:
+      type: object
+      properties: {message: {type: string}, serviceId: {type: string}, date: {type: string, format: date}, staffId: {type: string}, selectedStartTime: {type: string, format: date-time}, notes: {type: string}}
+    ApiError:
+      type: object
+      required: [code, message, correlationId, timestamp, fieldErrors]
+      properties: {code: {type: string}, message: {type: string}, correlationId: {type: string}, timestamp: {type: string, format: date-time}, fieldErrors: {type: object, additionalProperties: {type: string}}}

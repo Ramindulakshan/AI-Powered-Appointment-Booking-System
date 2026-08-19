@@ -1,0 +1,14 @@
+.dart_tool/
+.flutter-plugins*
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+android/.gradle/
+ios/Pods/
+ios/.symlinks/
+*.iml
+
+# FVM Version Cache
+.fvm/

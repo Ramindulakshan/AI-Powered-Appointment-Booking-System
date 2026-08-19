@@ -1,0 +1,3 @@
+package com.appointmentbooking.appointment;
+import static org.assertj.core.api.Assertions.assertThat;import java.time.Instant;import org.junit.jupiter.api.Test;
+class AppointmentViewTest{@Test void doesNotExposeSecurityOrConcurrencyMetadata(){var now=Instant.now();var entity=new Appointment("a","customer","staff","service",now,now.plusSeconds(1800),Appointment.Status.CONFIRMED,"note","secret-key","fingerprint",now,now,3L);var view=AppointmentView.from(entity);assertThat(view.id()).isEqualTo("a");assertThat(AppointmentView.class.getRecordComponents()).extracting(java.lang.reflect.RecordComponent::getName).doesNotContain("idempotencyKey","payloadFingerprint","version");}}

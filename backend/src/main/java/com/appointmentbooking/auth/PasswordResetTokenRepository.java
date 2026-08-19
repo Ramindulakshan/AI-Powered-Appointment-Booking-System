@@ -1,0 +1,1 @@
+package com.appointmentbooking.auth;import java.util.List;import java.util.Optional;import org.springframework.data.mongodb.repository.MongoRepository;public interface PasswordResetTokenRepository extends MongoRepository<PasswordResetToken,String>{Optional<PasswordResetToken> findByTokenHash(String tokenHash);List<PasswordResetToken> findByUserId(String userId);}

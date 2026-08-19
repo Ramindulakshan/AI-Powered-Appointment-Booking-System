@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: appointment-booking
+  config:
+    # Treat backend/.env as a standard Java properties file when present.
+    # This keeps local setup convenient without making the file mandatory.
+    import: "optional:file:.env[.properties]"
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/appointment_booking}
+      auto-index-creation: true
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:disabled}
+      chat:
+        options:
+          model: ${OPENAI_MODEL:gpt-4.1-mini}
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLE_RATE:1.0}
+app:
+  auth-cookie-secure: ${AUTH_COOKIE_SECURE:true}
+  password-reset:
+    base-url: ${PASSWORD_RESET_BASE_URL:}
+    from: ${PASSWORD_RESET_FROM:no-reply@example.com}
+  jwt:
+    secret: ${JWT_SECRET}
+    access-ttl: PT15M
+    refresh-ttl: P30D
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173}
+  bootstrap-admin:
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+logging:
+  pattern:
+    level: "%5p [traceId=%X{traceId:-},spanId=%X{spanId:-}]"

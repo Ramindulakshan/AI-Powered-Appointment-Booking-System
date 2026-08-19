@@ -1,0 +1,6 @@
+spring:
+  data.mongodb.uri: mongodb://localhost:27017/appointment_booking
+  ai.openai.api-key: test-disabled
+app.jwt.secret: test-only-secret-key-at-least-thirty-two-bytes
+app.bootstrap-admin.email: ""
+app.bootstrap-admin.password: ""

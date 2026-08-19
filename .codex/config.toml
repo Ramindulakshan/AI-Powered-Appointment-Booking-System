@@ -1,0 +1,42 @@
+# Project-scoped Codex configuration. These roles inherit the primary session's
+# model unless a role explicitly overrides it.
+
+[agents]
+max_threads = 4
+max_depth = 1
+
+[agents.architect]
+description = "Plans boundaries, contracts, data models, and architectural decisions before cross-cutting implementation."
+config_file = "agents/architect.toml"
+
+[agents.backend_engineer]
+description = "Implements Spring Boot, MongoDB, security, booking, Spring AI, and integration features."
+config_file = "agents/backend-engineer.toml"
+
+[agents.flutter_engineer]
+description = "Implements the authenticated Flutter customer application and its tests."
+config_file = "agents/flutter-engineer.toml"
+
+[agents.admin_ui_engineer]
+description = "Implements the authenticated React admin dashboard and its tests."
+config_file = "agents/admin-ui-engineer.toml"
+
+[agents.ui_guardian]
+description = "Reviews both clients for premium visual consistency, responsive behavior, states, and accessibility."
+config_file = "agents/ui-guardian.toml"
+
+[agents.code_reviewer]
+description = "Performs independent correctness, maintainability, API, and regression review."
+config_file = "agents/code-reviewer.toml"
+
+[agents.qa_engineer]
+description = "Designs and runs risk-based automated and manual verification."
+config_file = "agents/qa-engineer.toml"
+
+[agents.security_reviewer]
+description = "Reviews authentication, authorization, personal data, AI tools, and integration boundaries."
+config_file = "agents/security-reviewer.toml"
+
+[agents.documentation_agent]
+description = "Maintains architecture, setup, context engineering, evidence, and handoff documentation."
+config_file = "agents/documentation-agent.toml"

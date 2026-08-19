@@ -1,0 +1,4 @@
+package com.appointmentbooking.appointment;
+import org.springframework.scheduling.annotation.Scheduled;import org.springframework.stereotype.Component;
+/** Removes permanent reservation buckets left behind if a process stops between locking and finalization. */
+@Component class ReservationCleanup{private final ReservationBucketRepository buckets;private final AppointmentRepository appointments;ReservationCleanup(ReservationBucketRepository b,AppointmentRepository a){buckets=b;appointments=a;}@Scheduled(fixedDelayString="${app.reservation-cleanup-ms:300000}") void clean(){var cutoff=java.time.Instant.now().minus(java.time.Duration.ofMinutes(10));for(var bucket:buckets.findAll())if(bucket.expiresAt()==null&&appointments.findById(bucket.appointmentId()).map(a->a.status()==Appointment.Status.CANCELLED||(a.status()==Appointment.Status.PENDING&&a.createdAt().isBefore(cutoff))).orElse(true))buckets.delete(bucket);}}
